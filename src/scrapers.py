@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-X（旧Twitter）、ヤフオク、メルカリ、ジモティー スクレイピングモジュール
-（Playwright + 画像内スペック記載のX個人売買対応 + キーワードなしカテゴリ全件網羅 + 海外IPブロック回避版）
+X（Yahoo!リアルタイム検索経由・ログイン不要＆凍結リスクゼロ）、ヤフオク、メルカリ、ジモティー スクレイピングモジュール
 """
 
 import asyncio
@@ -133,8 +132,6 @@ def is_valid_x_car_sale_post(
     """
     Xのポスト本文が「NDロードスター車体の個人売買（売り）」であり、
     リプライ・日常雑談・買取業者宣伝・パーツ単体売りではないことを判定する。
-    ★写真付き＋「#売ります」「詳細はDM」「欲しい人いますか」等の投稿は、
-      価格・スペックが画像内に書かれているケースが多いため本文スペック必須チェックを緩和して通過させる。
     """
     if not text or is_reply:
         return False
@@ -150,248 +147,12 @@ def is_valid_x_car_sale_post(
     if X_NOISE_EXCLUDE_RE.search(stripped):
         return False
 
-    # 写真付き＆DM誘導・売却ハッシュタグ付きなら画像内スペック記載とみなして通過
     if has_media and X_IMAGE_SPEC_SALE_RE.search(stripped):
         return True
 
-    # テキストのみの場合は車両スペック記載を必須にして雑談を除外
     if not X_CAR_SPEC_SIGNAL_RE.search(stripped):
         return False
     return True
-
-
-def _parse_cookies_for_playwright(cookies_raw: str) -> List[Dict[str, Any]]:
-    try:
-        data = json.loads(cookies_raw)
-    except Exception as exc:
-        logger.error("X_COOKIES のJSONパースに失敗しました: %s", exc)
-        return []
-
-    cookies_map: Dict[str, str] = {}
-    if isinstance(data, list):
-        for c in data:
-            if isinstance(c, dict) and "name" in c and "value" in c:
-                cookies_map[str(c["name"])] = str(c["value"])
-    elif isinstance(data, dict):
-        for k, v in data.items():
-            cookies_map[str(k)] = str(v)
-
-    pw_cookies: List[Dict[str, Any]] = []
-    for name, value in cookies_map.items():
-        if not name or value is None:
-            continue
-        for domain in (".x.com", ".twitter.com"):
-            pw_cookies.append(
-                {
-                    "name": name,
-                    "value": value,
-                    "domain": domain,
-                    "path": "/",
-                    "secure": True,
-                    "sameSite": "Lax",
-                }
-            )
-    return pw_cookies
-
-
-def _extract_tweets_from_graphql_payload(payload: Any, max_age_days: int = 14) -> List[Dict[str, Any]]:
-    extracted: List[Dict[str, Any]] = []
-    seen_ids = set()
-
-    def walk(node: Any) -> None:
-        if isinstance(node, dict):
-            legacy = node.get("legacy")
-            rest_id = node.get("rest_id")
-            if isinstance(legacy, dict) and rest_id and "full_text" in legacy:
-                tweet_id = str(rest_id)
-                if tweet_id not in seen_ids:
-                    seen_ids.add(tweet_id)
-                    if not is_recent_tweet(tweet_id, max_age_days=max_age_days):
-                        return
-
-                    text = str(legacy.get("full_text", "")).strip()
-                    is_reply = bool(
-                        legacy.get("in_reply_to_status_id_str")
-                        or legacy.get("in_reply_to_user_id_str")
-                    )
-
-                    thumb = ""
-                    entities = legacy.get("extended_entities") or legacy.get("entities") or {}
-                    media_list = entities.get("media", []) if isinstance(entities, dict) else []
-                    if media_list and isinstance(media_list[0], dict):
-                        thumb = str(media_list[0].get("media_url_https", ""))
-
-                    if is_valid_x_car_sale_post(text, is_reply=is_reply, has_media=bool(thumb)):
-                        screen_name = "i/web"
-                        core = node.get("core", {})
-                        if isinstance(core, dict):
-                            user_results = core.get("user_results", {}).get("result", {})
-                            if isinstance(user_results, dict):
-                                screen_name = (
-                                    user_results.get("core", {}).get("screen_name")
-                                    or user_results.get("legacy", {}).get("screen_name")
-                                    or "i/web"
-                                )
-
-                        post_dt = tweet_id_to_datetime_jst(tweet_id)
-                        detected_iso = post_dt.isoformat(timespec="seconds") if post_dt else now_iso_jst()
-
-                        first_line = text.splitlines()[0][:80] if text else tweet_id
-                        extracted.append(
-                            {
-                                "id": f"x_{tweet_id}",
-                                "source": "X",
-                                "title": f"【X個人売買】{first_line}",
-                                "description": text,
-                                "raw_price_yen": _extract_price_yen_from_text(text),
-                                "url": f"https://x.com/{screen_name}/status/{tweet_id}",
-                                "thumbnail": thumb,
-                                "detected_at": detected_iso,
-                            }
-                        )
-            for val in node.values():
-                walk(val)
-        elif isinstance(node, list):
-            for item in node:
-                walk(item)
-
-    walk(payload)
-    return extracted
-
-
-async def _fetch_x_via_playwright(
-    query: str, cookies_raw: str, max_age_days: int = 14
-) -> List[Dict[str, Any]]:
-    results: List[Dict[str, Any]] = []
-    seen_ids = set()
-
-    try:
-        from playwright.async_api import async_playwright
-    except ImportError:
-        logger.warning("playwright がインストールされていないためX検索をスキップします。")
-        return results
-
-    pw_cookies = _parse_cookies_for_playwright(cookies_raw)
-    if not pw_cookies:
-        logger.warning("有効な X_COOKIES が見つからないためX検索をスキップします。")
-        return results
-
-    search_targets = [
-        ("#NDロードスター #売ります", "live"),
-        ("NDロードスター 売ります", "live"),
-        ("ロードスター 売り", "live"),
-        ("ロードスター 売り", "top"),
-        ("ロードスター 欲しい人", "live"),
-        ("ND5RC 車両売却", "live"),
-        ("ND5RC 個人売買", "live"),
-        ("ND5RC 売ります", "live"),
-        ("NDロードスター 個人売買", "live"),
-        ("#NDロードスター #車売ります", "live"),
-    ]
-
-    try:
-        async with async_playwright() as p:
-            browser = await p.chromium.launch(
-                headless=True,
-                args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
-            )
-            context = await browser.new_context(
-                user_agent=DEFAULT_HEADERS["User-Agent"],
-                locale="ja-JP",
-                timezone_id="Asia/Tokyo",
-                viewport={"width": 1280, "height": 900},
-            )
-            await context.add_cookies(pw_cookies)
-            page = await context.new_page()
-
-            async def handle_response(response: Any) -> None:
-                try:
-                    if "SearchTimeline" in response.url and response.status == 200:
-                        data = await response.json()
-                        for item in _extract_tweets_from_graphql_payload(data, max_age_days=max_age_days):
-                            if item["id"] not in seen_ids:
-                                seen_ids.add(item["id"])
-                                results.append(item)
-                except Exception:
-                    pass
-
-            page.on("response", handle_response)
-
-            for q, tab_mode in search_targets:
-                if tab_mode == "live":
-                    search_url = f"https://x.com/search?q={quote_plus(q)}&src=typed_query&f=live"
-                else:
-                    search_url = f"https://x.com/search?q={quote_plus(q)}&src=typed_query"
-
-                try:
-                    await page.goto(search_url, wait_until="domcontentloaded", timeout=30000)
-                    await page.wait_for_timeout(3000)
-                    await page.mouse.wheel(0, 1000)
-                    await page.wait_for_timeout(1200)
-
-                    articles = await page.query_selector_all("article[data-testid='tweet']")
-                    for art in articles:
-                        link_el = await art.query_selector("a[href*='/status/']")
-                        if not link_el:
-                            continue
-                        href = await link_el.get_attribute("href") or ""
-                        m_status = re.search(r"/([^/]+)/status/(\d+)", href)
-                        if not m_status:
-                            continue
-                        screen_name, tweet_id = m_status.group(1), m_status.group(2)
-                        item_id = f"x_{tweet_id}"
-                        if item_id in seen_ids:
-                            continue
-
-                        if not is_recent_tweet(tweet_id, max_age_days=max_age_days):
-                            continue
-
-                        text_el = await art.query_selector("div[data-testid='tweetText']")
-                        text = (await text_el.inner_text()).strip() if text_el else ""
-
-                        img_el = await art.query_selector("div[data-testid='tweetPhoto'] img")
-                        thumb = (await img_el.get_attribute("src") or "") if img_el else ""
-
-                        if not is_valid_x_car_sale_post(text, has_media=bool(thumb)):
-                            continue
-
-                        post_dt = tweet_id_to_datetime_jst(tweet_id)
-                        detected_iso = post_dt.isoformat(timespec="seconds") if post_dt else now_iso_jst()
-
-                        seen_ids.add(item_id)
-                        first_line = text.splitlines()[0][:80]
-                        results.append(
-                            {
-                                "id": item_id,
-                                "source": "X",
-                                "title": f"【X個人売買】{first_line}",
-                                "description": text,
-                                "raw_price_yen": _extract_price_yen_from_text(text),
-                                "url": f"https://x.com/{screen_name}/status/{tweet_id}",
-                                "thumbnail": thumb,
-                                "detected_at": detected_iso,
-                            }
-                        )
-                except Exception as q_exc:
-                    logger.warning("X検索クエリ実行中に例外 (%s): %s", q, q_exc)
-
-            await browser.close()
-    except Exception as exc:
-        logger.warning("X (Playwright) 取得中に例外が発生しました: %s", exc)
-
-    logger.info("X 厳選取得件数 (直近%d日以内): %d 件", max_age_days, len(results))
-    return results
-
-
-def fetch_x_posts(config: Dict[str, Any]) -> List[Dict[str, Any]]:
-    cookies_raw = os.environ.get("X_COOKIES", "").strip()
-    query = config.get("queries", {}).get("x", "")
-    max_age_days = int(config.get("monitoring", {}).get("max_age_days", 14))
-    if not cookies_raw:
-        logger.info("X_COOKIES が未設定のため、X巡回をスキップします。")
-        return []
-
-    return asyncio.run(_fetch_x_via_playwright(query, cookies_raw, max_age_days=max_age_days))
 
 
 def _extract_price_yen_from_text(text: str) -> Optional[int]:
@@ -409,6 +170,261 @@ def _extract_price_yen_from_text(text: str) -> Optional[int]:
             if 300000 <= val <= 10000000:
                 return val
     return None
+
+
+def _parse_yahoo_realtime_html(html: str, max_age_days: int = 14) -> List[Dict[str, Any]]:
+    """
+    Yahoo!リアルタイム検索のHTML（埋め込みJSON __NEXT_DATA__ および DOM の両方）から
+    X（旧Twitter）の公開ポストを抽出する。
+    """
+    results: List[Dict[str, Any]] = []
+    seen_ids = set()
+
+    soup = BeautifulSoup(html, "html.parser")
+
+    # 1. Next.js 埋め込みJSON (__NEXT_DATA__) からの抽出（最も構造が正確）
+    next_script = soup.find("script", id="__NEXT_DATA__")
+    if next_script and next_script.string:
+        try:
+            payload = json.loads(next_script.string)
+
+            def walk_next(node: Any) -> None:
+                if isinstance(node, dict):
+                    # Yahoo!リアルタイム検索のentry構造を検出
+                    url_val = str(node.get("url") or node.get("tweetUrl") or "")
+                    body_val = str(node.get("body") or node.get("displayTextBody") or node.get("text") or "").strip()
+                    tid_raw = str(node.get("id") or "")
+                    m_url = re.search(r"(?:x\.com|twitter\.com)/([^/]+)/status/(\d+)", url_val)
+                    if m_url and body_val:
+                        screen_name, tweet_id = m_url.group(1), m_url.group(2)
+                    elif tid_raw.isdigit() and len(tid_raw) >= 18 and body_val:
+                        tweet_id = tid_raw
+                        screen_name = str(node.get("screenName") or "i/web")
+                    else:
+                        tweet_id = ""
+                        screen_name = "i/web"
+
+                    if tweet_id and tweet_id not in seen_ids:
+                        seen_ids.add(tweet_id)
+                        if is_recent_tweet(tweet_id, max_age_days=max_age_days):
+                            thumb = ""
+                            media_list = node.get("media") or node.get("images") or []
+                            if isinstance(media_list, list) and media_list:
+                                first_m = media_list[0]
+                                if isinstance(first_m, dict):
+                                    thumb = str(
+                                        first_m.get("item", {}).get("mediaUrl")
+                                        or first_m.get("mediaUrl")
+                                        or first_m.get("url")
+                                        or ""
+                                    )
+                                elif isinstance(first_m, str):
+                                    thumb = first_m
+
+                            if is_valid_x_car_sale_post(body_val, has_media=bool(thumb)):
+                                post_dt = tweet_id_to_datetime_jst(tweet_id)
+                                detected_iso = post_dt.isoformat(timespec="seconds") if post_dt else now_iso_jst()
+                                first_line = body_val.splitlines()[0][:80]
+                                results.append(
+                                    {
+                                        "id": f"x_{tweet_id}",
+                                        "source": "X",
+                                        "title": f"【X個人売買】{first_line}",
+                                        "description": body_val,
+                                        "raw_price_yen": _extract_price_yen_from_text(body_val),
+                                        "url": f"https://x.com/{screen_name}/status/{tweet_id}",
+                                        "thumbnail": thumb,
+                                        "detected_at": detected_iso,
+                                    }
+                                )
+                    for v in node.values():
+                        walk_next(v)
+                elif isinstance(node, list):
+                    for it in node:
+                        walk_next(it)
+
+            walk_next(payload)
+        except Exception as exc:
+            logger.debug("Yahooリアルタイム __NEXT_DATA__ パース例外: %s", exc)
+
+    # 2. DOM (a[href*="/status/"]) からのフォールバック抽出
+    for a_el in soup.select("a[href*='/status/']"):
+        href = a_el.get("href", "")
+        m_status = re.search(r"(?:x\.com|twitter\.com)/([^/]+)/status/(\d+)", href)
+        if not m_status:
+            continue
+        screen_name, tweet_id = m_status.group(1), m_status.group(2)
+        if tweet_id in seen_ids:
+            continue
+        if not is_recent_tweet(tweet_id, max_age_days=max_age_days):
+            continue
+
+        # 親コンテナ（記事カード）を遡って本文と画像を取得
+        card = a_el.find_parent("article") or a_el.find_parent("div", class_=re.compile(r"Tweet|Item|Card", re.I)) or a_el.parent
+        if not card:
+            continue
+        text = card.get_text("\n", strip=True)
+        img_el = card.select_one("img[src*='twimg.com/media'], img[src*='yimg.jp']")
+        thumb = img_el.get("src", "") if img_el else ""
+
+        if not is_valid_x_car_sale_post(text, has_media=bool(thumb)):
+            continue
+
+        seen_ids.add(tweet_id)
+        post_dt = tweet_id_to_datetime_jst(tweet_id)
+        detected_iso = post_dt.isoformat(timespec="seconds") if post_dt else now_iso_jst()
+        first_line = text.splitlines()[0][:80]
+        results.append(
+            {
+                "id": f"x_{tweet_id}",
+                "source": "X",
+                "title": f"【X個人売買】{first_line}",
+                "description": text,
+                "raw_price_yen": _extract_price_yen_from_text(text),
+                "url": f"https://x.com/{screen_name}/status/{tweet_id}",
+                "thumbnail": thumb,
+                "detected_at": detected_iso,
+            }
+        )
+
+    return results
+
+
+async def _fetch_x_via_yahoo_realtime(max_age_days: int = 14) -> List[Dict[str, Any]]:
+    """
+    XアカウントやCookieを一切使わず（凍結リスクゼロ）、
+    Yahoo!リアルタイム検索経由でXの最新公開ポストを取得する。
+    """
+    results: List[Dict[str, Any]] = []
+    seen_ids = set()
+
+    # Yahoo!リアルタイム検索はOR検索にも対応しており、少ないリクエスト数で効率よく網羅できる
+    rt_queries = [
+        "NDロードスター (売ります OR 個人売買 OR 譲ります OR 欲しい人)",
+        "ND5RC (売ります OR 個人売買 OR 車両売却 OR 手元)",
+        "ロードスター NR-A (売ります OR 個人売買 OR 譲ります)",
+    ]
+
+    # 経路A: 直接HTTPリクエスト（最も高速・軽量）
+    for q in rt_queries:
+        url = f"https://search.yahoo.co.jp/realtime/search?p={quote_plus(q)}&ei=UTF-8"
+        try:
+            resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=15)
+            if resp.status_code == 200 and len(resp.text) > 2000:
+                for item in _parse_yahoo_realtime_html(resp.text, max_age_days=max_age_days):
+                    if item["id"] not in seen_ids:
+                        seen_ids.add(item["id"])
+                        results.append(item)
+        except Exception as exc:
+            logger.debug("Yahooリアルタイム直接取得例外 (%s): %s", q, exc)
+
+    # 経路B: 直接HTTPで0件だった場合は Playwright でレンダリング取得
+    if not results:
+        try:
+            from playwright.async_api import async_playwright
+
+            async with async_playwright() as p:
+                browser = await p.chromium.launch(
+                    headless=True,
+                    args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
+                )
+                context = await browser.new_context(
+                    user_agent=DEFAULT_HEADERS["User-Agent"],
+                    locale="ja-JP",
+                    timezone_id="Asia/Tokyo",
+                    viewport={"width": 1280, "height": 900},
+                )
+                page = await context.new_page()
+                for q in rt_queries:
+                    url = f"https://search.yahoo.co.jp/realtime/search?p={quote_plus(q)}&ei=UTF-8"
+                    try:
+                        await page.goto(url, wait_until="domcontentloaded", timeout=25000)
+                        await page.wait_for_timeout(3000)
+                        html = await page.content()
+                        for item in _parse_yahoo_realtime_html(html, max_age_days=max_age_days):
+                            if item["id"] not in seen_ids:
+                                seen_ids.add(item["id"])
+                                results.append(item)
+                    except Exception as q_exc:
+                        logger.debug("Yahooリアルタイム Playwright例外 (%s): %s", q, q_exc)
+                await browser.close()
+        except Exception as exc:
+            logger.debug("Yahooリアルタイム Playwright起動例外: %s", exc)
+
+    # 経路C: 海外IPブロック等でYahoo!リアルタイムが取れない場合の Jina Reader Proxy 経由
+    if not results:
+        for q in rt_queries:
+            target_url = f"https://search.yahoo.co.jp/realtime/search?p={quote_plus(q)}&ei=UTF-8"
+            try:
+                resp_jina = requests.get(
+                    f"https://r.jina.ai/{target_url}",
+                    headers={**DEFAULT_HEADERS, "X-Return-Format": "html"},
+                    timeout=20,
+                )
+                if resp_jina.status_code == 200 and len(resp_jina.text) > 1000:
+                    for item in _parse_yahoo_realtime_html(resp_jina.text, max_age_days=max_age_days):
+                        if item["id"] not in seen_ids:
+                            seen_ids.add(item["id"])
+                            results.append(item)
+            except Exception as exc:
+                logger.debug("Yahooリアルタイム Jina例外 (%s): %s", q, exc)
+
+    # 経路D: 最終フォールバック (Bing RSS site:x.com ログインレス検索)
+    if not results:
+        fallback_kws = [
+            "NDロードスター 売ります",
+            "ND5RC 個人売買",
+            "ND5RC 車両売却",
+        ]
+        for kw in fallback_kws:
+            q = f"site:x.com {kw}"
+            bing_url = f"https://www.bing.com/search?q={quote_plus(q)}&format=rss&setlang=ja-JP&cc=JP"
+            try:
+                resp = requests.get(bing_url, headers=DEFAULT_HEADERS, timeout=15)
+                if resp.status_code == 200 and "<rss" in resp.text:
+                    root = ET.fromstring(resp.text)
+                    for item in root.findall(".//item"):
+                        title = (item.findtext("title") or "").strip()
+                        link = (item.findtext("link") or "").strip()
+                        desc = (item.findtext("description") or "").strip()
+                        m_st = re.search(r"x\.com/([^/]+)/status/(\d+)", link)
+                        if not m_st:
+                            continue
+                        screen_name, tweet_id = m_st.group(1), m_st.group(2)
+                        item_id = f"x_{tweet_id}"
+                        if item_id in seen_ids or not is_recent_tweet(tweet_id, max_age_days=max_age_days):
+                            continue
+                        combined = f"{title}\n{desc}".strip()
+                        if not is_valid_x_car_sale_post(combined, has_media=False):
+                            continue
+                        seen_ids.add(item_id)
+                        post_dt = tweet_id_to_datetime_jst(tweet_id)
+                        detected_iso = post_dt.isoformat(timespec="seconds") if post_dt else now_iso_jst()
+                        results.append(
+                            {
+                                "id": item_id,
+                                "source": "X",
+                                "title": f"【X個人売買】{title[:80]}",
+                                "description": combined,
+                                "raw_price_yen": _extract_price_yen_from_text(combined),
+                                "url": f"https://x.com/{screen_name}/status/{tweet_id}",
+                                "thumbnail": "",
+                                "detected_at": detected_iso,
+                            }
+                        )
+            except Exception:
+                pass
+
+    logger.info("X (Yahoo!リアルタイム検索・ログインレス) 厳選取得件数 (直近%d日以内): %d 件", max_age_days, len(results))
+    return results
+
+
+def fetch_x_posts(config: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Xアカウント不要・凍結リスクゼロのYahoo!リアルタイム検索経由でXの個人売買投稿を取得する。
+    """
+    max_age_days = int(config.get("monitoring", {}).get("max_age_days", 14))
+    return asyncio.run(_fetch_x_via_yahoo_realtime(max_age_days=max_age_days))
 
 
 async def _fetch_mercari_via_playwright(queries: List[str], min_price_yen: int) -> List[Dict[str, Any]]:
