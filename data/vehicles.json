@@ -1,13 +1,15 @@
 {
-  "last_updated": "2026-12-06T10:55:47+09:00",
+  "last_updated": "2026-12-06T19:10:38+09:00",
   "seen_ids": [
-    "x_2125386318066888938",
-    "x_2124805845397782681",
-    "x_2124109857985064979",
     "mercari_m66968985040",
+    "x_2125386318066888938",
+    "x_2121961318504906805",
+    "x_2129507927992283303",
+    "x_2129507599028813868",
     "mercari_m71181867718",
-    "x_2124111270496641402",
-    "x_2121961318504906805"
+    "x_2124109857985064979",
+    "x_2124805845397782681",
+    "x_2124111270496641402"
   ],
   "ignored_ids": [
     "jmty_tokyo_car_992817",
@@ -161,6 +163,68 @@
         }
       ],
       "skip_reason": null,
+      "notified_line": false
+    },
+    {
+      "id": "x_2129507599028813868",
+      "source": "X",
+      "title": "【X個人売買】START\t売ります\tEND\t  TEIN MONO RACING \tSTART\tNDロードスター\tEND\t用 スプリング F16K,R12K  ¥70,000",
+      "description": "START\t売ります\tEND\t  TEIN MONO RACING \tSTART\tNDロードスター\tEND\t用 スプリング F16K,R12K  ¥70,000  使用期間:半年 走行距離:1万km  熊本県内直接取引希望、発送も可 https://t.co/w0lHWaKy53",
+      "raw_price_yen": null,
+      "url": "https://x.com/roadster_mx5_/status/2129507599028813868",
+      "thumbnail": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-hZcK038uUowECipVQqRuek88zZwA5tVWsqVauHSBafxwwU1kWMAQe32XrMalDu6O-M7VouScKXLYA7_CdaRx3wDPqlleaQFtpHYymq_RpA9TqYTxG7WPHAP0t55tZr4o_TNRMqFk29u5a-_5N36Suw==",
+      "detected_at": "2026-12-06T18:25:50+09:00",
+      "price_man": null,
+      "price_display": "価格記載なし",
+      "favorite": false,
+      "ignored": false,
+      "title_signature": "X個人売買START売りますENDTEINMONORACINGSTART",
+      "specs": {
+        "year": "不明（要確認）",
+        "grade": "6MT（グレード要確認）",
+        "mileage": "1万km",
+        "shaken": "本文・画像参照",
+        "lsd": "未記載 / 純正",
+        "rollbar": "未装着 / 未記載",
+        "wheel": "純正 / その他",
+        "location": "出品ページ参照"
+      },
+      "score": 0,
+      "raw_score": 0,
+      "rank": "C",
+      "badges": [],
+      "skip_reason": "Cランク（0〜14pt：ノーマル・要確認）のためダッシュボード記録のみ",
+      "notified_line": false
+    },
+    {
+      "id": "x_2129507927992283303",
+      "source": "X",
+      "title": "【X個人売買】START\t売ります\tEND\t  RECARO RSS シルバー \tSTART\tNDロードスター\tEND\t運転席用レール付  ¥120,000  使用期間:1年",
+      "description": "START\t売ります\tEND\t  RECARO RSS シルバー \tSTART\tNDロードスター\tEND\t運転席用レール付  ¥120,000  使用期間:1年半  熊本県内直接取引希望、発送も可 状態は悪くないと思います。破れ等はありません。 https://t.co/hx8Ho5qoHO",
+      "raw_price_yen": null,
+      "url": "https://x.com/roadster_mx5_/status/2129507927992283303",
+      "thumbnail": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-BRNSBNrE37bWK2e4oTBINRZ7m4swehszcApSHDogTHgsNfWl63_nw4fTC73sXj3CJT5qiLQDol6CQHzbgjzoMMdhrzjaHdD-6mSN6P90_EQFMB_7245dlMyiQqbv0FrdECnKTHLRuQRs9S8hEQAfVA==",
+      "detected_at": "2026-12-06T18:27:09+09:00",
+      "price_man": null,
+      "price_display": "価格記載なし",
+      "favorite": false,
+      "ignored": false,
+      "title_signature": "X個人売買START売りますENDRECARORSSシルバーSTARTN",
+      "specs": {
+        "year": "不明（要確認）",
+        "grade": "RS (6MT)",
+        "mileage": "記載なし",
+        "shaken": "本文・画像参照",
+        "lsd": "未記載 / 純正",
+        "rollbar": "未装着 / 未記載",
+        "wheel": "純正 / その他",
+        "location": "出品ページ参照"
+      },
+      "score": 0,
+      "raw_score": 0,
+      "rank": "C",
+      "badges": [],
+      "skip_reason": "Cランク（0〜14pt：ノーマル・要確認）のためダッシュボード記録のみ",
       "notified_line": false
     },
     {
