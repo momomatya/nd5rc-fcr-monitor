@@ -1,15 +1,15 @@
 {
-  "last_updated": "2026-12-07T18:05:06+09:00",
+  "last_updated": "2026-12-08T07:57:26+09:00",
   "seen_ids": [
-    "x_2124109857985064979",
     "mercari_m71181867718",
-    "mercari_m66968985040",
-    "x_2124111270496641402",
-    "x_2124805845397782681",
-    "x_2125386318066888938",
     "x_2129507599028813868",
     "x_2121961318504906805",
-    "x_2129507927992283303"
+    "x_2124111270496641402",
+    "x_2124109857985064979",
+    "x_2124805845397782681",
+    "x_2125386318066888938",
+    "x_2129507927992283303",
+    "mercari_m66968985040"
   ],
   "ignored_ids": [
     "jmty_tokyo_car_992817",
@@ -127,44 +127,6 @@
     "個人売買H28年式ND5RCロードスターNRA6MT富士チャンピオンレー"
   ],
   "vehicles": [
-    {
-      "id": "x_2124805845397782681",
-      "source": "X",
-      "title": "【X個人売買】ロードスター\tSTART\t欲しい人\tEND\tいますか？ 折角なら業者より乗りたい人に届いて欲しいと思います。  詳細はDM下さい。   #\tSTART\tNDロー",
-      "description": "ロードスター\tSTART\t欲しい人\tEND\tいますか？ 折角なら業者より乗りたい人に届いて欲しいと思います。  詳細はDM下さい。   #\tSTART\tNDロードスター\tEND\t  #\tSTART\t売ります\tEND\t  #スポーツカー https://t.co/wn3DBFTzWo",
-      "raw_price_yen": null,
-      "url": "https://x.com/natsukick1222/status/2124805845397782681",
-      "thumbnail": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-Ybnv4KbuY4bDPEg3Nf6wMaytYLc1XzCH59kQbH5RL1XxDLLWnL4ZJ4BN7XZAEA2MCY_evCMQOjSwTGreN27LzdlN-n6t6VI7G90oOXS5oRUZCFY58-mfbpGqnvtsnKiU46RObPCb3mzbkbtq8p4yPg==",
-      "detected_at": "2026-11-23T19:02:45+09:00",
-      "price_man": null,
-      "price_display": "価格DM・要確認",
-      "favorite": false,
-      "ignored": false,
-      "title_signature": "X個人売買ロードスターSTART欲しい人ENDいますか折角なら業者より乗",
-      "specs": {
-        "year": "不明（要確認）",
-        "grade": "6MT（グレード要確認）",
-        "mileage": "記載なし",
-        "shaken": "本文・画像参照",
-        "lsd": "未記載 / 純正",
-        "rollbar": "未装着 / 未記載",
-        "wheel": "純正 / その他",
-        "location": "出品ページ参照"
-      },
-      "score": 15,
-      "raw_score": 15,
-      "rank": "B",
-      "badges": [
-        {
-          "id": "x_photo_dm_sale",
-          "label": "X写真付き個人売買・要画像/DM確認",
-          "points": 15,
-          "category": "X個人売買速報"
-        }
-      ],
-      "skip_reason": null,
-      "notified_line": false
-    },
     {
       "id": "x_2129507599028813868",
       "source": "X",
