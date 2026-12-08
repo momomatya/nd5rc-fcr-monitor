@@ -1,15 +1,16 @@
 {
-  "last_updated": "2026-12-08T17:08:15+09:00",
+  "last_updated": "2026-12-09T05:31:27+09:00",
   "seen_ids": [
-    "x_2124109857985064979",
-    "x_2124111270496641402",
-    "x_2129507599028813868",
-    "x_2121961318504906805",
-    "x_2124805845397782681",
+    "x_2130290640701513759",
+    "x_2129507927992283303",
     "mercari_m66968985040",
-    "mercari_m71181867718",
+    "x_2124111270496641402",
+    "x_2121961318504906805",
+    "x_2124109857985064979",
     "x_2125386318066888938",
-    "x_2129507927992283303"
+    "mercari_m71181867718",
+    "x_2129507599028813868",
+    "x_2124805845397782681"
   ],
   "ignored_ids": [
     "jmty_tokyo_car_992817",
@@ -127,6 +128,37 @@
     "個人売買H28年式ND5RCロードスターNRA6MT富士チャンピオンレー"
   ],
   "vehicles": [
+    {
+      "id": "x_2130290640701513759",
+      "source": "X",
+      "title": "【X個人売買】START\t売ります\tEND\t  RECARO RSS シルバー \tSTART\tNDロードスター\tEND\t運転席用レール付  ¥120,000  使用期間:1年",
+      "description": "START\t売ります\tEND\t  RECARO RSS シルバー \tSTART\tNDロードスター\tEND\t運転席用レール付  ¥120,000  使用期間:1年半  熊本県内直接取引希望 状態は悪くないと思います。破れ等はありません。タバコも吸いません。 https://t.co/2OAgkHNbgw",
+      "raw_price_yen": null,
+      "url": "https://x.com/roadster_mx5_/status/2130290640701513759",
+      "thumbnail": "https://rts-pctr.c.yimg.jp/BgIFgYJGVIVv8u0nVJvw8B2FauAYMF4jOP5zFJAV4i6hjVpND1OjWZ7RVcmujne-sRWAuZsEhSxyVff6kmRivJ-OwroCzfB7i9aZDewWhcDEubNpU_O6BVTaSHSIfIHcg3hsfHs3NGO_sYHwJpxdcMHjJilaVWDyVvw7HN6aG-W9ZZZ4V85c2FHIQRRwpnHcHgh-veU0KJTdPuQIj1j1UA==",
+      "detected_at": "2026-12-08T22:17:22+09:00",
+      "price_man": null,
+      "price_display": "価格記載なし",
+      "favorite": false,
+      "ignored": false,
+      "title_signature": "X個人売買START売りますENDRECARORSSシルバーSTARTN",
+      "specs": {
+        "year": "不明（要確認）",
+        "grade": "RS (6MT)",
+        "mileage": "記載なし",
+        "shaken": "本文・画像参照",
+        "lsd": "未記載 / 純正",
+        "rollbar": "未装着 / 未記載",
+        "wheel": "純正 / その他",
+        "location": "出品ページ参照"
+      },
+      "score": 0,
+      "raw_score": 0,
+      "rank": "C",
+      "badges": [],
+      "skip_reason": "Cランク（0〜14pt：ノーマル・要確認）のためダッシュボード記録のみ",
+      "notified_line": false
+    },
     {
       "id": "x_2129507599028813868",
       "source": "X",
