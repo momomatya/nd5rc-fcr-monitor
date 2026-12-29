@@ -1,18 +1,19 @@
 {
-  "last_updated": "2026-12-29T11:36:22+09:00",
+  "last_updated": "2026-12-29T19:05:40+09:00",
   "seen_ids": [
-    "x_2129507599028813868",
+    "x_2121961318504906805",
     "mercari_m16125607112",
     "x_2129507927992283303",
-    "x_2124805845397782681",
-    "x_2121961318504906805",
-    "mercari_m71181867718",
-    "x_2136802951792640345",
-    "x_2124109857985064979",
-    "mercari_m66968985040",
-    "x_2130290640701513759",
     "x_2125386318066888938",
-    "x_2124111270496641402"
+    "mercari_m84951014723",
+    "mercari_m71181867718",
+    "mercari_m66968985040",
+    "x_2124805845397782681",
+    "x_2129507599028813868",
+    "x_2130290640701513759",
+    "x_2124111270496641402",
+    "x_2136802951792640345",
+    "x_2124109857985064979"
   ],
   "ignored_ids": [
     "jmty_tokyo_car_992817",
@@ -130,6 +131,50 @@
     "個人売買H28年式ND5RCロードスターNRA6MT富士チャンピオンレー"
   ],
   "vehicles": [
+    {
+      "id": "mercari_m84951014723",
+      "source": "メルカリ",
+      "title": "マツダ ロードスター NR-A 5MT 車検付き",
+      "description": "マツダ ロードスター NR-A 5MT 車検付き",
+      "raw_price_yen": 890000,
+      "url": "https://jp.mercari.com/item/m84951014723",
+      "thumbnail": "https://static.mercdn.net/thumb/item/webp/m84951014723_1.jpg?1798521489",
+      "detected_at": "2026-12-29T19:05:22+09:00",
+      "price_man": 89.0,
+      "price_display": "89万円",
+      "favorite": false,
+      "ignored": false,
+      "title_signature": "マツダロードスターNRA5MT車検付き",
+      "specs": {
+        "year": "不明（要確認）",
+        "grade": "NR-A (6MT)",
+        "mileage": "記載なし",
+        "shaken": "本文・画像参照",
+        "lsd": "未記載 / 純正",
+        "rollbar": "未装着 / 未記載",
+        "wheel": "純正 / その他",
+        "location": "出品ページ参照"
+      },
+      "score": 35,
+      "raw_score": 35,
+      "rank": "B",
+      "badges": [
+        {
+          "id": "grade_nra",
+          "label": "NR-A",
+          "points": 25,
+          "category": "最優先グレード"
+        },
+        {
+          "id": "price_bonus",
+          "label": "60〜120万円圏内",
+          "points": 10,
+          "category": "価格ボーナス（60万超〜120万以下）"
+        }
+      ],
+      "skip_reason": null,
+      "notified_line": true
+    },
     {
       "id": "x_2136802951792640345",
       "source": "X",
